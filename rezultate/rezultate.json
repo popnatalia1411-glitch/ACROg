@@ -1,0 +1,195 @@
+{
+ "n": 6000,
+ "n_train": 4200,
+ "n_val": 900,
+ "n_test": 900,
+ "n_features": 21,
+ "class_counts": {
+  "0": 834,
+  "1": 2729,
+  "2": 2437
+ },
+ "fatigue_mean": 42.1,
+ "fatigue_std": 17.7,
+ "reg": {
+  "Regresie liniară": {
+   "val_rmse": 6.04,
+   "test_mae": 4.87,
+   "test_rmse": 6.18,
+   "test_r2": 0.88
+  },
+  "Arbore de decizie": {
+   "val_rmse": 6.96,
+   "test_mae": 5.35,
+   "test_rmse": 6.96,
+   "test_r2": 0.848
+  },
+  "Random Forest": {
+   "val_rmse": 5.58,
+   "test_mae": 4.24,
+   "test_rmse": 5.44,
+   "test_r2": 0.907
+  },
+  "Gradient Boosting": {
+   "val_rmse": 4.9,
+   "test_mae": 3.8,
+   "test_rmse": 4.92,
+   "test_r2": 0.924
+  }
+ },
+ "reg_best_params": {
+  "Random Forest": {
+   "n_estimators": 300,
+   "min_samples_leaf": 2,
+   "max_features": 0.6,
+   "max_depth": 16
+  },
+  "Gradient Boosting": {
+   "min_samples_leaf": 20,
+   "max_leaf_nodes": 15,
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "l2_regularization": 1
+  },
+  "Arbore de decizie": {
+   "min_samples_leaf": 20,
+   "max_depth": 8
+  }
+ },
+ "best_reg": "Gradient Boosting",
+ "clf": {
+  "Regresie logistică": {
+   "val_f1": 0.674,
+   "test_acc": 0.712,
+   "test_prec": 0.681,
+   "test_rec": 0.739,
+   "test_f1": 0.69,
+   "recall_rosu": 0.844
+  },
+  "Arbore de decizie": {
+   "val_f1": 0.753,
+   "test_acc": 0.759,
+   "test_prec": 0.733,
+   "test_rec": 0.792,
+   "test_f1": 0.751,
+   "recall_rosu": 0.792
+  },
+  "Random Forest": {
+   "val_f1": 0.801,
+   "test_acc": 0.818,
+   "test_prec": 0.802,
+   "test_rec": 0.827,
+   "test_f1": 0.813,
+   "recall_rosu": 0.825
+  },
+  "Gradient Boosting": {
+   "val_f1": 0.825,
+   "test_acc": 0.823,
+   "test_prec": 0.804,
+   "test_rec": 0.82,
+   "test_f1": 0.811,
+   "recall_rosu": 0.827
+  }
+ },
+ "clf_best_params": {
+  "Random Forest": {
+   "n_estimators": 200,
+   "min_samples_leaf": 1,
+   "max_features": 0.6,
+   "max_depth": null
+  },
+  "Gradient Boosting": {
+   "min_samples_leaf": 40,
+   "max_leaf_nodes": 15,
+   "max_iter": 200,
+   "learning_rate": 0.1,
+   "l2_regularization": 0.1
+  },
+  "Arbore de decizie": {
+   "min_samples_leaf": 5,
+   "max_depth": 10
+  }
+ },
+ "best_clf": "Gradient Boosting",
+ "cm": [
+  [
+   101,
+   23,
+   1
+  ],
+  [
+   38,
+   338,
+   34
+  ],
+  [
+   2,
+   61,
+   302
+  ]
+ ],
+ "critical_red_as_green": 2,
+ "green_as_red": 1,
+ "err_n": 159,
+ "err_near_threshold_pct": 76.1,
+ "shap_top": [
+  [
+   "dezorientare",
+   6.53
+  ],
+  [
+   "zboruri_zi",
+   5.27
+  ],
+  [
+   "complexitate",
+   3.92
+  ],
+  [
+   "somn_h",
+   2.37
+  ],
+  [
+   "varsta",
+   1.95
+  ],
+  [
+   "pauza_min",
+   1.76
+  ],
+  [
+   "durata_s",
+   1.67
+  ],
+  [
+   "g_mediu_pozitiv",
+   1.47
+  ]
+ ],
+ "perm_top_clf": [
+  [
+   "somn_h",
+   0.213
+  ],
+  [
+   "varsta",
+   0.148
+  ],
+  [
+   "g_max",
+   0.101
+  ],
+  [
+   "zboruri_zi",
+   0.058
+  ],
+  [
+   "rezerva_altitudine_m",
+   0.028
+  ],
+  [
+   "g_min",
+   0.027
+  ]
+ ]
+}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acro Planor Oboseală</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday tool for an advanced glider aerobatic pilot, precise like a pre-flight card
+   IDEA the Aresti sequence card taped in the cockpit + an accelerometer (G-meter)
+   PICTURE a big G-meter style health gauge next to the drawn sequence and its G profile
+   COLOUR deep sky #0b3a63 band, white card, ink; signal red for limits, green/amber/red health
+   TYPE Barlow Semi Condensed (instrument lettering) + Barlow
+   LAYOUT laptop: pilot inputs | health gauge, then program list | sequence + G chart, then catalog; phone stacks with a sticky health bar */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0a111c);--card:light-dark(#ffffff,#121c2b);--ink:light-dark(#0f1b2a,#e6edf5);--mut:light-dark(#506072,#9aabbe);--line:light-dark(#d5dde6,#24334a);--sky:#0b3a63;--sky2:light-dark(#dbe8f5,#16304f);--red:light-dark(#c8202a,#ff5a5f);--amb:light-dark(#b27b00,#f2b632);--grn:light-dark(#1f8a43,#46c873);--redbg:light-dark(#fde8e8,#3a1517);--ambbg:light-dark(#fff4d6,#3a2c0c);--grnbg:light-dark(#e3f5e9,#10301d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0}
+h2{font-size:26px}h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;padding:6px 12px}
+button:hover{border-color:var(--sky)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d8fe0;outline-offset:2px}
+.pri{background:var(--sky);color:#fff;border-color:var(--sky);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sky);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;padding-block:26px 22px}
+.top h1{font-size:clamp(32px,4.6vw,48px)}
+.top p{margin:6px 0 0;color:#c9dcef;max-width:60ch}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:#c9dcef}
+.legend svg{width:46px;height:14px;vertical-align:middle}
+.legend path{stroke:#fff;stroke-width:2.2;fill:none}
+</style>
+<header class="top"><div class="wrap">
+  <div><h1>Acro Planor: G, oboseală și prag roșu</h1>
+  <p>Construiește programul de acrobatie figură cu figură, pune datele tale și vezi dacă programul e prea mult pentru corp azi.</p></div>
+  <div class="legend"><span><svg viewBox="0 0 46 14"><path d="M2 7H44"/></svg> zbor pozitiv</span><span><svg viewBox="0 0 46 14"><path d="M2 7H44" stroke-dasharray="5 4"/></svg> inversat / G negativ</span><span>● start &nbsp;| final</span></div>
+</div></header>
+
+<style>
+.mbar{position:sticky;top:0;z-index:5;display:none;align-items:center;gap:10px;padding:8px 16px;font-weight:600;color:#fff;font-family:"Barlow Semi Condensed",sans-serif;font-size:17px}
+@media(max-width:899px){.mbar{display:flex}}
+.first{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;margin-top:20px}
+@media(min-width:900px){.first{align-items:start}.first .res{position:sticky;top:12px}}
+@media(max-width:899px){.first{grid-template-columns:minmax(0,1fr)}.first .res{order:-1}}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.f label{display:block;font-size:14px;color:var(--mut);margin-bottom:3px}
+.f input,.f select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+.full{grid-column:1/-1}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.sl{display:flex;gap:10px;align-items:center}.sl input[type=range]{flex:1;accent-color:var(--sky);min-height:30px;padding:0;border:0;background:none}
+.sl b{font-family:"Barlow Semi Condensed";font-size:22px;min-width:3.2em;text-align:right}
+.step{display:flex;gap:6px}.step input{text-align:center}.step button{min-width:44px;min-height:44px;font-size:20px;padding:0}
+.calc{width:100%;min-height:52px;font-size:19px;margin-top:4px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sky) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.res.pulse{animation:pulse .7s ease-out 2}
+.flights{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.flights span{border-radius:6px;padding:2px 8px;color:#fff;font-weight:600;font-family:"Barlow Semi Condensed";font-size:16px}
+.lim{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sky2);border-radius:8px;padding:8px 10px;font-size:14px}
+.res{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-content:start}
+@media(max-width:640px){.res{grid-template-columns:minmax(0,1fr)}}
+.gauge svg{width:100%;height:auto;display:block}
+.gauge .v{font-family:"Barlow Semi Condensed";font-weight:700}
+.verdict{font-family:"Barlow Semi Condensed";font-size:24px;font-weight:700;text-align:center;margin-top:2px}
+.mets{display:grid;gap:10px}
+.met{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.met span{font-size:14px;color:var(--mut)}.met b{font-family:"Barlow Semi Condensed";font-size:22px}
+.met .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.met .bar i{display:block;height:100%;border-radius:4px}
+.alert{grid-column:1/-1;border-radius:10px;padding:12px 14px;border:1.5px solid}
+.alert h3{font-size:20px;margin-bottom:4px}
+.alert ul{margin:4px 0 0;padding-left:20px}.alert li{margin:2px 0}
+.a-r{background:var(--redbg);border-color:var(--red)}.a-r h3{color:var(--red)}
+.a-y{background:var(--ambbg);border-color:var(--amb)}.a-y h3{color:var(--amb)}
+.a-g{background:var(--grnbg);border-color:var(--grn)}.a-g h3{color:var(--grn)}
+</style>
+<div class="mbar" id="mbar"></div>
+<main class="wrap">
+<section class="first">
+  <div class="card">
+    <h2>Pilot și planor</h2>
+    <div class="f" style="margin-top:12px">
+      <div><label for="h">Înălțimea ta (cm)</label><input id="h" type="number" min="140" max="210" inputmode="numeric"></div>
+      <div><label for="w">Greutate (kg)</label><input id="w" type="number" min="40" max="140" inputmode="numeric"></div>
+      <div><label for="ag">Vârsta (ani)</label><input id="ag" type="number" min="14" max="90" inputmode="numeric"></div>
+      <div><label for="rp">De câte ori faci programul azi</label><div class="step"><button type="button" id="rpm" aria-label="Mai puține zboruri">−</button><input id="rp" type="number" min="1" max="8" inputmode="numeric"><button type="button" id="rpp" aria-label="Mai multe zboruri">+</button></div></div>
+      <div class="full"><label for="sl">Cât ai dormit azi-noapte</label><div class="sl"><input id="sl" type="range" min="2" max="14" step="0.5"><b class="num" id="slv"></b></div></div>
+      <div class="full"><label for="pz">Pauză între zboruri (min)</label><input id="pz" type="number" min="0" max="600" step="5"></div>
+      <div class="full"><label for="tr">Antrenament G recent</label><select id="tr"><option value="0">Nu (peste 1 lună fără acrobatie)</option><option value="1">Ocazional (lunar)</option><option value="2">Regulat (săptămânal)</option></select></div>
+      <div class="full"><label for="ac">Planor (limite structurale)</label><select id="ac"></select></div>
+      <div id="acc" class="full f" style="gap:10px 12px"><div><label for="ap">Limită planor G+</label><input id="ap" type="number" step="0.1"></div><div><label for="am">Limită planor G−</label><input id="am" type="number" step="0.1"></div></div>
+      <div><label for="lp">Limita ta superioară G+</label><input id="lp" type="number" step="0.1"></div>
+      <div><label for="lm">Limita ta G−</label><input id="lm" type="number" step="0.1"></div>
+      <div class="full lim"><span id="limtxt"></span><button id="auto" type="button">Estimare automată</button></div>
+      <div><label for="a0">Altitudine de start (m)</label><input id="a0" type="number" step="50"></div>
+      <div><label for="fl">Altitudine minimă (m)</label><input id="fl" type="number" step="50"></div>
+      <div class="full"><button class="pri calc" id="calc" type="button">Calculează</button><p class="hint" id="calct" style="text-align:center"></p></div>
+    </div>
+    <p class="hint">Valorile de start sunt un exemplu. Limitele planorului vin din categoriile CS-22; verifică manualul de zbor (AFM) al planorului tău.</p>
+  </div>
+  <div class="card res">
+    <div class="gauge"><svg id="gauge" viewBox="0 0 220 186" role="img" aria-label="Indice de sănătate"></svg><div class="verdict" id="verd"></div></div>
+    <div class="mets" id="mets"></div>
+    <div class="alert" id="alert"></div>
+  </div>
+</section>
+
+<style>
+.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:899px){.prog{grid-template-columns:minmax(0,1fr)}}
+.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px}
+.ph input{flex:1 1 180px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:28px 64px minmax(0,1fr) auto;gap:8px 10px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--grn);border-radius:10px;padding:6px 8px;background:var(--card)}
+.row.y{border-left-color:var(--amb)}.row.r{border-left-color:var(--red);background:var(--redbg)}
+.row.drag{opacity:.4}.row.over{outline:2px dashed var(--sky)}
+.row .n{font-family:"Barlow Semi Condensed";font-weight:700;font-size:20px;text-align:center;cursor:grab}
+.row .ar{width:64px;height:48px}
+.row .nm{font-weight:600;line-height:1.2}
+.row .sub{font-size:13px;color:var(--mut)}
+.row .warn{font-size:13px;color:var(--red);font-weight:600}
+.ctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ctl button{min-height:36px;min-width:36px;padding:2px 8px}
+.turns{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin-top:3px}
+.turns button{min-height:30px;min-width:30px;padding:0}
+.empty{border:2px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--mut)}
+.seq{display:flex;gap:4px;overflow-x:auto;padding:6px 2px 10px;border-bottom:1px solid var(--line);color:var(--ink)}
+.seq figure{margin:0;flex:none;width:92px;text-align:center;font-size:12px;color:var(--mut)}
+.seq figure b{display:block;color:var(--ink);font-size:13px}
+.seq .ar{width:92px;height:69px}
+.fig{position:relative;min-height:300px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Barlow,sans-serif;fill:var(--mut)}
+.ar path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ar .iv{stroke-dasharray:5 4}.ar .ah,.ar .sn{fill:currentColor;stroke:none}.ar .st{fill:currentColor}
+.ar .sp{fill:var(--card)}.ar text{font:600 10px Barlow,sans-serif;fill:currentColor}
+</style>
+<section class="prog">
+  <div class="card">
+    <h2>Programul tău</h2>
+    <div class="ph"><input id="pn" aria-label="Numele programului" placeholder="Numele programului"><button class="pri" id="save" type="button">Salvează</button><button id="clr" type="button">Golește</button></div>
+    <ol class="list" id="list"></ol>
+    <p class="hint">Trage de număr ca să schimbi ordinea, sau folosește săgețile. Programul de start e un exemplu.</p>
+  </div>
+  <div class="card">
+    <h2>Fișa Aresti și profilul de G</h2>
+    <div class="seq" id="seq"></div>
+    <div class="fig"><svg id="chart" role="img" aria-label="G maxim și minim pe fiecare figură"></svg></div>
+    <p class="hint">Bare: intervalul de G al fiecărei figuri. Linie roșie continuă: limita planorului. Linie roșie punctată: limita ta azi (după somn și efect push-pull).</p>
+  </div>
+</section>
+
+<style>
+.cat{margin-top:18px}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.filt button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}
+.filt input{flex:1 1 200px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+.fc{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start;background:var(--card)}
+.fc .ar{width:100%;height:auto;aspect-ratio:4/3;background:var(--sky2);border-radius:8px;color:var(--ink)}
+.fc h3{font-size:18px}
+.fc .en{font-size:13px;color:var(--mut)}
+.gg{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}
+.gg span{border-radius:6px;padding:1px 7px;font-weight:600;font-family:"Barlow Semi Condensed";font-size:16px}
+.gp{background:var(--grnbg)}.gn{background:var(--redbg)}.gx{background:var(--sky2)}
+.mini{position:relative;height:14px;border-radius:7px;background:var(--line);margin:4px 0 2px}
+.mini i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--sky)}
+.mini u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red);text-decoration:none}
+.mini s{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dotted var(--red)}
+.mini em{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mut)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}.note.dg{color:var(--red);font-weight:600}
+.fc .add{margin-top:4px}
+</style>
+<section class="card cat">
+  <h2>Catalogul de figuri</h2>
+  <p class="hint">Figuri din familiile Aresti folosite la acrobatia cu planorul, de la nivel de bază la avansat. Valorile de G sunt tipice; depind de planor, viteză și cât de tare tragi sau împingi.</p>
+  <div class="filt" id="filt"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:18px auto 40px}
+@media(max-width:899px){.low{grid-template-columns:minmax(0,1fr)}}
+.sv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.sv li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sv .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+details summary{cursor:pointer;font-weight:600}
+.meth p,.meth li{font-size:15px}
+</style>
+<section class="low">
+  <div class="card"><h2>Programe salvate</h2><ul class="sv" id="saved"></ul><p class="hint" id="savehint">Se salvează în acest browser, pe acest dispozitiv.</p><button id="copy" type="button" style="margin-top:8px">Copiază programele (JSON)</button></div>
+  <div class="card meth"><h2>Cum se calculează</h2>
+    <details open><summary>Modelul pe scurt</summary>
+    <ul>
+      <li><b>Toleranța ta la G+</b> pornește de la ~5,0 G (relaxat, fără costum anti-G), scade ~0,02 G pe fiecare cm peste 170 cm (distanța inimă–ochi e mai mare), puțin la IMC sub 18,5 sau peste 30, crește cu antrenamentul.</li>
+      <li><b>Somnul</b> (2–14 h): fiecare oră sub 8 h scade toleranța cu ~3% și crește oboseala (multiplicator neliniar). Sub 5 h, pragul e roșu pentru orice acrobatie. Peste 10 h scade puțin capacitatea cognitivă (inerție de somn).</li>
+      <li><b>Vârsta</b>: peste 30 de ani oboseala crește ~0,8% pe an și refacerea între zboruri e mai lentă; peste 40 de ani toleranța la G scade ~1% pe an.</li>
+      <li><b>Zboruri pe zi</b>: oboseala se adună de la un zbor la altul. Cu pauze lungi se reface o parte din ea. La fiecare zbor în plus, toleranța la G scade ~2,5%. Figurile sunt verificate pentru ultimul zbor, cel mai greu.</li>
+      <li><b>Efect push-pull</b>: după o figură cu G negativ, toleranța la G+ a figurii următoare scade cu până la 1,5 G.</li>
+      <li><b>Oboseala</b> adună pentru fiecare figură: durata × (G+ peste 1)<sup>1,6</sup>, G negativ cântărit mai greu, plus dezorientare (vrii, tonouri rapide) și complexitate.</li>
+      <li><b>Capacitatea cognitivă</b> estimată după zbor scade cu oboseala, cu lipsa de somn și cu dezorientarea cumulată.</li>
+    </ul></details>
+    <p class="hint">Este un model orientativ, făcut după tendințele cunoscute din fiziologia aviatică. Nu înlocuiește medicul aeronautic, manualul de zbor sau instructorul.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const P=(d,iv)=>`<path d="${d}"${iv?' class="iv"':''}/>`;
+const DOT=(x,y)=>`<circle class="st" cx="${x}" cy="${y}" r="3.3"/>`;
+const E=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}"/>`;
+const R=(x,y)=>`<path d="M${x-6} ${y+11}Q${x-1} ${y-16} ${x+7} ${y-12}"/><path class="ah" d="M${x+8} ${y-12}l-7 -3l2.4 6.6z"/>`;
+const SN=(x,y,neg)=>neg?`<path d="M${x-7} ${y}L${x+7} ${y}L${x+7} ${y+13}Z"/>`:`<path class="sn" d="M${x-7} ${y}L${x+7} ${y}L${x+7} ${y-13}Z"/>`;
+const SP=(x,y,iv,w=14,h=13)=>`<path class="sp${iv?' iv':''}" d="M${x} ${y}l${w} 0l0 ${h}z"/>`;
+const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+const turn=(lab,iv,rolls)=>P('M10 70H70A28 20 0 0 0 70 30H25',iv)+E(25,24,25,36)+DOT(10,70)+T(62,54,lab)+(rolls?R(40,70)+R(98,50)+R(45,30):'');
+const loopD='M10 78H55A28 28 0 1 0 55 22A28 28 0 1 0 55 78H106';
+const cub=()=>P('M10 63H85.5A18 18 0 1 0 72.77 32.27L66.4 38.6')+R(66,39)+P('M66.4 38.6L60 45L47.23 57.73A18 18 0 1 1 47.23 32.27L53.6 38.6',0)+R(54,39)+P('M53.6 38.6L72.77 57.73A18 18 0 0 0 85.5 63H110')+E(110,57,110,69)+DOT(10,63);
+const rcub=()=>P('M110 63H85.5A18 18 0 0 1 72.77 57.73L60 45')+R(60,45)+P('M60 45L47.23 32.27A18 18 0 1 0 47.23 57.73L60 45',1)+P('M60 45L72.77 32.27A18 18 0 1 1 85.5 63H10')+E(10,57,10,69)+DOT(110,63);
+const vert=(top,iv)=>P('M10 80H35Q50 80 50 65V24')+top+P('M60 24V65Q60 80 75 80H108')+E(108,74,108,86)+DOT(10,80);
+
+// g: gmax/gmin tipic; d durata s; al pierdere înălțime m; ds dezorientare 0-3; cx complexitate 0-3; q: U = permis și în categoria utilitară (dacă AFM aprobă), A = doar acrobatic
+const FIG=[
+ {id:'line',c:'Linii',n:'Zbor drept orizontal',en:'Linie orizontală · Fam. 1',gx:1,gn:1,d:5,al:15,ds:0,cx:0,q:'U',s:()=>P('M12 45H106')+E(106,39,106,51)+DOT(12,45)},
+ {id:'inv',c:'Linii',n:'Zbor inversat',en:'Inverted flight · Fam. 1',gx:1,gn:-1.2,d:8,al:40,ds:1,cx:1,q:'A',nt:'Centura strânsă; sângele urcă spre cap.',s:()=>P('M10 50H30')+R(30,50)+P('M30 50H88',1)+R(88,50)+P('M88 50H110')+E(110,44,110,56)+DOT(10,50)},
+ {id:'up45',c:'Linii',n:'Urcare la 45°',en:'45° climb · Fam. 1',gx:3,gn:0.8,d:6,al:10,ds:0,cx:0,q:'U',s:()=>P('M10 75H30Q40 75 47 68L95 20')+E(91,16,99,24)+DOT(10,75)},
+ {id:'dn45',c:'Linii',n:'Coborâre la 45°',en:'45° dive · Fam. 1',gx:2.5,gn:0.4,d:6,al:60,ds:0,cx:0,q:'U',s:()=>P('M10 15H30Q40 15 47 22L95 70')+E(91,74,99,66)+DOT(10,15)},
+ {id:'t45',c:'Viraje',n:'Viraj normal 45°',en:'Turn 45° bank · Fam. 2',gx:1.4,gn:1,d:15,al:40,ds:0,cx:0,q:'U',s:()=>turn('45°')},
+ {id:'t60',c:'Viraje',n:'Viraj strâns 60°',en:'Steep turn 60° · Fam. 2',gx:2,gn:1,d:12,al:45,ds:0,cx:1,q:'U',s:()=>turn('60°')},
+ {id:'t75',c:'Viraje',n:'Viraj foarte strâns 75°',en:'Very steep turn 75° · Fam. 2',gx:3.9,gn:1,d:10,al:80,ds:1,cx:1,q:'U',nt:'G-ul ține tot virajul: atenție la vedere gri.',s:()=>turn('75°')},
+ {id:'tinv',c:'Viraje',n:'Viraj inversat',en:'Inverted turn · Fam. 2',gx:1,gn:-1.8,d:12,al:70,ds:2,cx:2,q:'A',s:()=>turn('inv',1)},
+ {id:'troll',c:'Viraje',n:'Viraj cu tonouri',en:'Rolling turn · Fam. 2',gx:1.8,gn:-1.3,d:20,al:80,ds:3,cx:3,q:'A',nt:'Cea mai grea coordonare dintre viraje.',s:()=>turn('',0,1)},
+ {id:'spir',c:'Viraje',n:'Spirală',en:'Spiral dive',gx:3.2,gn:1,d:20,al:200,ds:2,cx:1,q:'U',nt:'Viteza crește repede; nu depăși VNE.',s:()=>P('M12 20H40A24 10 0 1 1 40 40A24 10 0 1 1 40 60A24 10 0 1 1 40 80H100')+E(100,74,100,86)+DOT(12,20)},
+ {id:'lazy',c:'Viraje',n:'Opt leneș',en:'Lazy eight',gx:2.2,gn:0.5,d:25,al:60,ds:1,cx:2,q:'U',s:()=>P('M60 45C75 20 105 20 105 45C105 70 75 70 60 45C45 20 15 20 15 45C15 70 45 70 58 47')+DOT(60,45)},
+ {id:'chan',c:'Viraje',n:'Chandelle (viraj ascendent)',en:'Chandelle',gx:2.5,gn:0.8,d:12,al:0,ds:1,cx:1,q:'U',s:()=>P('M10 75H40C70 75 95 60 95 40C95 25 80 18 62 22')+E(60,16,64,28)+DOT(10,75)},
+ {id:'slow',c:'Rotații',n:'Tonou lent',en:'Slow roll · Fam. 9.1',gx:1.6,gn:-1.3,d:8,al:60,ds:2,cx:2,q:'A',nt:'Împingi în partea inversată ca să ții linia.',s:()=>P('M10 50H110')+R(60,50)+E(110,44,110,56)+DOT(10,50)},
+ {id:'hes4',c:'Rotații',n:'Tonou în 4 timpi',en:'4-point roll · Fam. 9.4',gx:1.6,gn:-1.4,d:10,al:80,ds:2,cx:3,q:'A',s:()=>P('M10 50H110')+R(60,50)+T(78,40,'4')+E(110,44,110,56)+DOT(10,50)},
+ {id:'half',c:'Rotații',n:'Semi-tonou',en:'Half roll · Fam. 9.1',gx:1.3,gn:-1.1,d:4,al:25,ds:1,cx:1,q:'A',s:()=>P('M10 50H60')+R(60,50)+P('M60 50H110',1)+E(110,44,110,56)+DOT(10,50)},
+ {id:'snp',c:'Rotații',n:'Tonou rapid pozitiv',en:'Positive snap/flick roll · Fam. 9.9',gx:4,gn:0.3,d:3,al:30,ds:3,cx:2,q:'A',nt:'Solicitare bruscă; respectă viteza maximă de declanșare din AFM.',s:()=>P('M10 50H110')+SN(60,50)+E(110,44,110,56)+DOT(10,50)},
+ {id:'snn',c:'Rotații',n:'Tonou rapid negativ',en:'Negative snap/flick roll · Fam. 9.10',gx:1,gn:-3,d:3,al:35,ds:3,cx:3,q:'A',nt:'G negativ brusc; foarte dezorientant.',s:()=>P('M10 50H110')+SN(60,50,1)+E(110,44,110,56)+DOT(10,50)},
+ {id:'spin',c:'Vrii',n:'Vrie',en:'Upright spin · Fam. 9.11',gx:3.5,gn:0.5,d:6,dt:3,al:100,at:70,ds:2,cx:2,q:'U',tu:1,nt:'Ieșire: picior opus, manșa înainte, apoi redresare.',s:t=>P('M10 20H52')+SP(52,20)+P('M60 34V62Q60 76 74 76H106')+E(106,70,106,82)+DOT(10,20)+T(84,40,t+(t==1?' tură':' ture'))},
+ {id:'ispin',c:'Vrii',n:'Vrie inversată',en:'Inverted spin · Fam. 9.12',gx:3,gn:-2.5,d:8,dt:3,al:120,at:80,ds:3,cx:3,q:'A',tu:1,nt:'Dezorientare mare: sensul de rotație se percepe greșit.',s:t=>P('M10 20H52',1)+SP(52,20,1)+P('M60 34V62Q60 76 74 76H106')+E(106,70,106,82)+DOT(10,20)+T(84,40,t+(t==1?' tură':' ture'))},
+ {id:'flat',c:'Vrii',n:'Vrie plată',en:'Flat spin (nu e figură de concurs)',gx:3.5,gn:0,d:8,dt:2.5,al:150,at:60,ds:3,cx:3,q:'A',tu:1,dg:1,nt:'Periculoasă: ieșire lentă, pierdere mare de înălțime. Doar dacă AFM o permite, cu altitudine mare.',s:t=>P('M10 20H48')+SP(48,20,0,26,7)+P('M66 30V62Q66 76 80 76H108')+E(108,70,108,82)+DOT(10,20)+T(88,42,t+(t==1?' tură':' ture'))},
+ {id:'loop',c:'Bucle',n:'Looping',en:'Inside loop · Fam. 7.4',gx:4,gn:0.5,d:14,al:40,ds:1,cx:1,q:'U',s:()=>P(loopD)+E(106,72,106,84)+DOT(10,78)},
+ {id:'oloop',c:'Bucle',n:'Looping negativ (de sus)',en:'Outside loop from top · Fam. 7.4',gx:1,gn:-3.5,d:16,al:60,ds:3,cx:3,q:'A',nt:'G negativ susținut; ochii „ies” din cap.',s:()=>P('M10 15H55')+P('M55 15A30 30 0 0 1 55 75A30 30 0 0 1 55 15',1)+P('M55 15H106')+E(106,9,106,21)+DOT(10,15)},
+ {id:'oloopb',c:'Bucle',n:'Looping negativ de jos',en:'Outside loop from bottom · Fam. 7.4',gx:1,gn:-4,d:16,al:30,ds:3,cx:3,q:'A',dg:1,nt:'Foarte solicitant: G negativ pe toată bucla și energie mare la intrare.',s:()=>P('M10 78H25')+R(25,78)+P('M25 78H55A28 28 0 1 0 55 22A28 28 0 1 0 55 78H90',1)+R(90,78)+P('M90 78H108')+E(108,72,108,84)+DOT(10,78)},
+ {id:'sq',c:'Bucle',n:'Looping pătrat',en:'Square loop · Fam. 7.5',gx:4.8,gn:0,d:18,al:60,ds:2,cx:3,q:'A',nt:'Patru trageri scurte și dure.',s:()=>P('M10 80H60Q70 80 70 70V30Q70 20 60 20H30Q20 20 20 30V70Q20 80 30 80H106')+E(106,74,106,86)+DOT(10,80)},
+ {id:'aval',c:'Bucle',n:'Avalanșă',en:'Loop with snap on top · Fam. 7.4',gx:4.5,gn:0,d:15,al:60,ds:3,cx:3,q:'A',s:()=>P(loopD)+SN(55,22)+E(106,72,106,84)+DOT(10,78)},
+ {id:'imm',c:'Bucle',n:'Imelman',en:'Immelmann · Fam. 7.2',gx:4,gn:0.3,d:10,al:10,ds:2,cx:2,q:'A',s:()=>P('M10 78H55A28 28 0 0 0 55 22H45',0)+R(45,22)+P('M45 22H15')+E(15,16,15,28)+DOT(10,78)},
+ {id:'splits',c:'Bucle',n:'Răsturnare (split-S)',en:'Split-S · Fam. 7.2',gx:4.5,gn:-1.1,d:9,al:150,ds:2,cx:2,q:'A',nt:'Câștigi viteză mare în jos; atenție la VNE.',s:()=>P('M10 15H45')+R(45,15)+P('M45 15H60',1)+P('M60 15A30 30 0 0 1 60 75H15')+E(15,69,15,81)+DOT(10,15)},
+ {id:'bunt',c:'Bucle',n:'Semi-looping negativ',en:'Half outside loop (bunt) · Fam. 7.2',gx:1,gn:-3.2,d:9,al:120,ds:3,cx:2,q:'A',s:()=>P('M10 15H55')+P('M55 15A30 30 0 0 1 55 75H18',1)+E(18,69,18,81)+DOT(10,15)},
+ {id:'cub',c:'Bucle',n:'Opt cubanez',en:'Cuban eight · Fam. 8.5',gx:4,gn:-1.2,d:25,al:80,ds:2,cx:3,q:'A',s:cub},
+ {id:'rcub',c:'Bucle',n:'Opt cubanez invers',en:'Reverse Cuban eight · Fam. 8.5',gx:4,gn:-1.2,d:25,al:80,ds:2,cx:3,q:'A',s:rcub},
+ {id:'stall',c:'Verticale',n:'Ranversare',en:'Stall turn / hammerhead · Fam. 5',gx:4,gn:0,d:12,al:40,ds:2,cx:2,q:'U',nt:'Piciorul la momentul potrivit, altfel cazi în vrie.',s:()=>vert(P('M50 24Q55 12 60 24'))},
+ {id:'tail',c:'Verticale',n:'Glisadă pe coadă',en:'Tailslide · Fam. 6',gx:4,gn:-1.5,d:12,al:50,ds:2,cx:3,q:'A',dg:1,nt:'Comenzile se pot smulge din mână; ține manșa ferm. Doar dacă AFM permite.',s:()=>vert(P('M50 24V14Q55 8 58 14Q60 18 60 24')+T(78,18,'TS'))},
+ {id:'hump',c:'Verticale',n:'Humpty bump pozitiv',en:'Humpty bump (pull) · Fam. 8.4',gx:4.5,gn:0.5,d:12,al:40,ds:1,cx:2,q:'A',s:()=>vert(P('M50 24A5 5 0 0 1 60 24'))},
+ {id:'humpn',c:'Verticale',n:'Humpty bump negativ',en:'Humpty bump (push) · Fam. 8.4',gx:4,gn:-3,d:12,al:40,ds:2,cx:3,q:'A',s:()=>vert(P('M50 24A5 5 0 0 1 60 24',1))}
+];
+const CATS=['Toate','Linii','Viraje','Rotații','Vrii','Bucle','Verticale'];
+const AC={A:{n:'Categoria A acrobatică (CS-22), ex. MDM-1 Fox',p:7,m:-5},U:{n:'Categoria U utilitară (CS-22), ex. ASK 21',p:5.3,m:-2.65},C:{n:'Alt planor (introduc limitele)',p:6,m:-3}};
+const byId=Object.fromEntries(FIG.map(f=>[f.id,f]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=(f,t)=>`<svg class="ar" viewBox="0 0 120 90" aria-hidden="true">${f.s(t||1)}</svg>`;
+const fmt=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
+const KEY='acroPlanor.v1';
+
+let st={prof:{h:172,w:62,sl:6.5,ag:23,rp:2,pz:40,tr:1,ac:'A',ap:7,am:-5,man:false,lp:null,lm:null,a0:1200,fl:400},name:'Program exemplu',prog:[{id:'loop',t:1},{id:'stall',t:1},{id:'slow',t:1},{id:'cub',t:1},{id:'spin',t:2},{id:'splits',t:1},{id:'imm',t:1},{id:'hump',t:1}],saved:[]};
+let mem=true;
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.prof)st={...st,...x,prof:{...st.prof,...x.prof}};}catch(e){mem=false;}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){mem=false;}};
+let filt='Toate',q='';
+
+function autoLim(p){let b=5-0.02*(p.h-170);const bmi=p.w/((p.h/100)**2);if(bmi<18.5)b-=0.2;if(bmi>30)b-=0.3;b+=[0,0.3,0.6][p.tr];b=Math.min(6.2,Math.max(3.6,b));return{p:+b.toFixed(1),m:-(+(2.3+p.tr*0.3).toFixed(1))};}
+function model(){
+  const p=st.prof,a={p:p.ap,m:p.am},n=Math.max(1,Math.min(8,Math.round(p.rp)||1));
+  const base=p.man&&p.lp?{p:p.lp,m:p.lm}:autoLim(p);
+  const def=Math.max(0,8-p.sl),over=Math.max(0,p.sl-10),ag=p.ag||25;
+  const ageF=1+Math.max(0,ag-30)*0.008,ageT=Math.max(0,ag-40)*0.01;
+  const sf=Math.max(0.5,1-0.03*def-ageT),rf=1-0.025*(n-1)*ageF;
+  const today={p:+(base.p*sf).toFixed(2),m:+(base.m*sf).toFixed(2)};
+  const last={p:+(today.p*rf).toFixed(2),m:+(today.m*rf).toFixed(2)};
+  const items=[];let L=0,dsum=0,alt=0,dur=0,maxR=0;
+  st.prog.forEach((it,i)=>{
+    const f=byId[it.id];if(!f)return;const t=f.tu?it.t:1;
+    const prev=i?byId[st.prog[i-1].id]:null;
+    let pp=0;if(prev&&prev.gn<-0.5&&f.gx>2)pp=Math.min(1.5,0.5*Math.abs(prev.gn));
+    const lp=last.p-pp,limP=Math.min(lp,a.p),limM=Math.max(last.m,a.m);
+    const rP=f.gx/limP,rM=f.gn<0?f.gn/limM:0,r=Math.max(rP,rM);
+    const d=f.d+(f.dt||0)*(t-1),ds=f.ds+(f.tu?0.4*(t-1):0);
+    const load=d*(0.6*Math.max(0,f.gx-1)**1.6+0.9*Math.abs(Math.min(0,f.gn))**1.6)/10+ds*2.5+f.cx*1.5;
+    L+=load;dsum+=ds;alt+=f.al+(f.at||0)*(t-1);dur+=d;
+    const w=[];let lv=r>=1?2:r>=0.85?1:0;
+    if(f.gx>a.p||f.gn<a.m){lv=2;w.push('Depășește limita structurală a planorului');}
+    if(p.ac==='U'&&f.q==='A'){lv=2;w.push('Neaprobată în categoria U');}
+    const lab=n>1?'la zborul '+n:'azi';
+    if(rP>=1)w.push(`G+ ${fmt(f.gx)} peste limita ta ${lab} ${fmt(lp)}`);
+    if(rM>=1)w.push(`G− ${fmt(f.gn)} peste limita ta ${lab} ${fmt(limM)}`);
+    if(pp)w.push(`push-pull: −${pp.toFixed(1).replace('.',',')} G toleranță`);
+    if(f.dg&&lv<1)lv=1;
+    maxR=Math.max(maxR,r);
+    items.push({f,t,i,lv,w,pp,limP:lp,limM});
+  });
+  const fat=dd=>{const mm=(1+0.06*dd**1.3)*ageF,ret=0.55*Math.exp(-(p.pz||0)/120);let c=0;const o=[];for(let k=0;k<n;k++){const E=L*mm*(1+0.05*k)+c;o.push(Math.round(100*(1-Math.exp(-E/120))));c=E*ret;}return o;};
+  const Fs=fat(def),F8s=fat(0),F=Fs[n-1],F8=F8s[n-1];
+  const cog=Math.max(15,Math.round(100-(0.35*F+4*def+1.5*over+1.5*Math.min(dsum*(1+0.3*(n-1)),26)+Math.max(0,ag-45)*0.3)));
+  const left=p.a0-alt;
+  const risk=0.5*F+35*maxR+2.5*def+1.5*over;let H=Math.round(100*Math.exp(-Math.max(0,risk-20)/55));
+  const red=[],yel=[],sl=String(p.sl).replace('.',',');
+  items.forEach(x=>{if(x.lv===2)red.push(`${x.i+1}. ${x.f.n}: ${x.w.filter(s=>!s.startsWith('push')).join('; ')}`);else if(x.lv===1)yel.push(`${x.i+1}. ${x.f.n}: ${x.f.dg?'figură cu risc ridicat':'aproape de limita ta ('+Math.round(Math.max(x.f.gx/Math.min(x.limP,a.p),x.f.gn<0?x.f.gn/x.limM:0)*100)+'%)'}`);});
+  if(p.sl<5)red.push(`Ai dormit ${sl} h: sub 5 h nu e recomandată nicio acrobatie.`);else if(p.sl<7)yel.push(`Somn ${sl} h: toleranța la G e redusă cu ~${Math.round(def*3)}%.`);
+  if(over)yel.push(`Somn ${sl} h: peste 10 h poți fi încă amorțit (inerție de somn); dă-ți timp să te trezești bine.`);
+  if(F>=70){const k=Fs.findIndex(v=>v>=70)+1;red.push(`Oboseală ${F}/100${n>1?' la ultimul zbor ('+n+')':''}${n>1&&k<n?`, peste 70 încă de la zborul ${k}`:''}${F8<70?`. Cu 8 h de somn ar fi fost ${F8}: programul e prea greu pentru cât ai dormit.`:'. Programul e prea lung sau prea intens pentru atâtea zboruri.'}`);}
+  else if(F>=45)yel.push(`Oboseală ${F}/100${n>1?' la ultimul zbor':''}.`);
+  if(n>2&&(p.pz||0)<30)yel.push(`Pauză de ${p.pz||0} min între ${n} zboruri: corpul nu apucă să se refacă.`);
+  if(st.prog.length&&left<p.fl)red.push(`Pierzi ~${alt} m pe zbor: ieși la ~${left} m, sub altitudinea minimă de ${p.fl} m.`);
+  else if(st.prog.length&&left<p.fl+150)yel.push(`Rezervă mică de înălțime: ieși la ~${left} m.`);
+  if(red.length)H=Math.min(H,29);else if(yel.length)H=Math.min(Math.max(H,30),59);
+  else H=Math.max(H,60);
+  if(!st.prog.length)H=100;
+  return{a,base,today,last,n,items,F,Fs,F8,cog,alt,left,dur,H,red,yel,def,dsum};
+}
+function col(H){return H<30?'var(--red)':H<60?'var(--amb)':'var(--grn)';}
+function gauge(H){
+  const cx=110,cy=118,r=92,pt=v=>{const an=Math.PI*(1-v/100);return[cx+r*Math.cos(an),cy-r*Math.sin(an)];};
+  const arc=(a,b,c)=>{const[x1,y1]=pt(a),[x2,y2]=pt(b);return`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="18" fill="none"/>`;};
+  const an=Math.PI*(1-H/100),nx=cx+(r-26)*Math.cos(an),ny=cy-(r-26)*Math.sin(an);
+  let tk='';for(let v=0;v<=100;v+=10){const a2=Math.PI*(1-v/100);tk+=`<line x1="${(cx+(r-12)*Math.cos(a2)).toFixed(1)}" y1="${(cy-(r-12)*Math.sin(a2)).toFixed(1)}" x2="${(cx+(r+12)*Math.cos(a2)).toFixed(1)}" y2="${(cy-(r+12)*Math.sin(a2)).toFixed(1)}" stroke="var(--card)" stroke-width="2"/>`;}
+  return arc(0,30,'var(--red)')+arc(30,60,'var(--amb)')+arc(60,100,'var(--grn)')+tk+`<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)"/><text class="v" x="${cx}" y="${cy+46}" text-anchor="middle" font-size="40" fill="var(--ink)">${H}</text><text x="${cx}" y="${cy+64}" text-anchor="middle" font-size="12" fill="var(--mut)">indice de sănătate</text><text x="14" y="${cy+16}" font-size="11" fill="var(--mut)">0</text><text x="198" y="${cy+16}" font-size="11" fill="var(--mut)">100</text>`;
+}
+function renderInputs(){const p=st.prof;$('h').value=p.h;$('w').value=p.w;$('sl').value=p.sl;$('ag').value=p.ag;$('rp').value=p.rp;$('pz').value=p.pz;$('tr').value=p.tr;$('ac').value=p.ac;$('ap').value=p.ap;$('am').value=p.am;$('a0').value=p.a0;$('fl').value=p.fl;$('pn').value=st.name;$('acc').style.display=p.ac==='C'?'':'none';}
+function render(){
+  const M=model(),p=st.prof;
+  $('slv').textContent=String(p.sl).replace('.',',')+' h';
+  if(!p.man){$('lp').value=M.base.p;$('lm').value=M.base.m;}
+  $('limtxt').innerHTML=`Azi, după somn și vârstă: <b class="num">${fmt(M.today.p)} / ${fmt(M.today.m)} G</b>${M.n>1?` · la zborul ${M.n}: <b class="num">${fmt(M.last.p)} / ${fmt(M.last.m)}</b>`:''}${p.man?'':' (estimat)'}`;
+  const c=col(M.H),lab=M.H<30?'Roșu: prea mult pentru corp':M.H<60?'Galben: la limită':'Verde: în limite';
+  $('gauge').innerHTML=gauge(M.H);$('verd').textContent=lab;$('verd').style.color=c;
+  $('mbar').style.background=c;$('mbar').textContent=`Indice ${M.H} · ${lab} · oboseală ${M.F}/100`;
+  const bar=(v,cl)=>`<div class="bar"><i style="width:${Math.max(2,Math.min(100,v))}%;background:${cl}"></i></div>`;
+  $('mets').innerHTML=`<div class="met"><span>Oboseală estimată${M.n>1?` (după ${M.n} zboruri)`:''}</span><b class="num">${M.F}/100</b>${bar(M.F,M.F>=70?'var(--red)':M.F>=45?'var(--amb)':'var(--grn)')}</div>
+  <div class="met"><span>Capacitate cognitivă după zbor</span><b class="num">${M.cog}%</b>${bar(M.cog,M.cog<60?'var(--red)':M.cog<75?'var(--amb)':'var(--grn)')}</div>
+  <div class="met"><span>Timp de reacție</span><b class="num">+${Math.round((100-M.cog)*0.8)}%</b></div>
+  <div class="met"><span>Dezorientare cumulată</span><b class="num">${M.dsum>=12?'mare':M.dsum>=6?'medie':'mică'}</b></div>
+  <div class="met"><span>Înălțime pierdută / ieșire</span><b class="num">~${M.alt} m / ${M.left} m</b></div>
+  <div class="met"><span>Durată program</span><b class="num">~${Math.round(M.dur)} s × ${M.n}</b></div>
+  ${M.n>1?`<div class="flights">Oboseală pe zbor: ${M.Fs.map((v,k)=>`<span style="background:${v>=70?'var(--red)':v>=45?'var(--amb)':'var(--grn)'}" title="Zborul ${k+1}">${k+1}: ${v}</span>`).join('')}</div>`:''}`;
+  const al=$('alert');
+  if(M.red.length){al.className='alert a-r';al.innerHTML=`<h3>Prag roșu</h3><ul>${M.red.map(s=>`<li>${esc(s)}</li>`).join('')}${M.yel.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;}
+  else if(M.yel.length){al.className='alert a-y';al.innerHTML=`<h3>Atenție</h3><ul>${M.yel.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;}
+  else{al.className='alert a-g';al.innerHTML=`<h3>În limite</h3><p style="margin:0">${st.prog.length?'Programul se încadrează în limitele tale și ale planorului pentru azi.':'Adaugă figuri din catalog ca să evaluezi un program.'}</p>`;}
+  $('list').innerHTML=M.items.length?M.items.map(x=>`<li class="row ${x.lv===2?'r':x.lv===1?'y':''}" draggable="true" data-i="${x.i}"><span class="n" title="Trage pentru ordine">${x.i+1}</span>${svg(x.f,x.t)}<div><div class="nm">${x.f.n}</div><div class="sub num">G ${fmt(x.f.gx)} / ${fmt(x.f.gn)} · ~${x.f.al+(x.f.at||0)*(x.t-1)} m</div>${x.f.tu?`<div class="turns">Ture: <button type="button" data-a="tm" data-i="${x.i}" aria-label="Mai puține ture">−</button><b>${x.t}</b><button type="button" data-a="tp" data-i="${x.i}" aria-label="Mai multe ture">+</button></div>`:''}${x.w.length?`<div class="warn">${x.w.map(esc).join(' · ')}</div>`:''}</div><div class="ctl"><button type="button" data-a="up" data-i="${x.i}" aria-label="Mută sus">↑</button><button type="button" data-a="dn" data-i="${x.i}" aria-label="Mută jos">↓</button><button type="button" data-a="rm" data-i="${x.i}" aria-label="Șterge">✕</button></div></li>`).join(''):'<li class="empty">Programul e gol. Apasă „Adaugă” pe figurile din catalog.</li>';
+  $('seq').innerHTML=M.items.map(x=>`<figure>${svg(x.f,x.t)}<b>${x.i+1}</b>${x.f.n}</figure>`).join('')||'<p class="hint">Fișa apare când adaugi figuri.</p>';
+  drawChart(M);renderGrid(M);renderSaved();persist();
+}
+let lastM=null;
+function drawChart(M){
+  lastM=M;const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const n=Math.max(1,M.items.length),top=Math.max(M.a.p,7)+0.5,bot=Math.min(M.a.m,-3)-0.5;
+  const ml=44,mr=12,mt=14,mb=W<520?24:46,y=v=>mt+(top-v)/(top-bot)*(H-mt-mb),bw=(W-ml-mr)/n;
+  let o='';for(let v=Math.ceil(bot);v<=Math.floor(top);v++){if(W<520&&v%2)continue;o+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===0?'stroke-width="2"':''}/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${fmt(v,0)||'0'}</text>`;}
+  o+=`<line x1="${ml}" x2="${W-mr}" y1="${y(M.a.p)}" y2="${y(M.a.p)}" stroke="var(--red)" stroke-width="2"/><line x1="${ml}" x2="${W-mr}" y1="${y(M.a.m)}" y2="${y(M.a.m)}" stroke="var(--red)" stroke-width="2"/>`;
+  M.items.forEach((x,i)=>{const cx=ml+bw*i+bw/2,w=Math.min(28,bw*0.5),c=x.lv===2?'var(--red)':x.lv===1?'var(--amb)':'var(--grn)';
+    const lp=Math.min(x.limP,M.a.p),lm=Math.max(x.limM,M.a.m);
+    o+=`<line x1="${cx-bw/2+3}" x2="${cx+bw/2-3}" y1="${y(lp)}" y2="${y(lp)}" stroke="var(--red)" stroke-dasharray="3 3" stroke-width="1.5"/><line x1="${cx-bw/2+3}" x2="${cx+bw/2-3}" y1="${y(lm)}" y2="${y(lm)}" stroke="var(--red)" stroke-dasharray="3 3" stroke-width="1.5"/>`;
+    const y1=y(x.f.gx),y2=y(Math.min(x.f.gn,x.f.gx-0.15));o+=`<rect x="${cx-w/2}" y="${y1}" width="${w}" height="${Math.max(3,y2-y1)}" rx="4" fill="${c}"/>`;
+    if(bw>34)o+=`<text x="${cx}" y="${y1-5}" text-anchor="middle" fill="var(--ink)">${fmt(x.f.gx)}</text><text x="${cx}" y="${y2+15}" text-anchor="middle">${fmt(x.f.gn)}</text>`;
+    o+=`<text x="${cx}" y="${H-mb+(W<520?18:20)}" text-anchor="middle" fill="var(--ink)" font-weight="600">${i+1}</text>`;
+    if(W>=520&&bw>70)o+=`<text x="${cx}" y="${H-mb+36}" text-anchor="middle">${esc(x.f.n.length>12?x.f.n.slice(0,11)+'…':x.f.n)}</text>`;});
+  if(!M.items.length)o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Niciun program încă</text>`;
+  o+=`<text x="${W-mr}" y="${y(M.a.p)-6}" text-anchor="end" fill="var(--red)">planor ${fmt(M.a.p)}</text>`;
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
+}
+const cro=new ResizeObserver(()=>lastM&&drawChart(lastM));cro.observe($('chart'));
+function renderGrid(M){
+  const a=M.a,lo=Math.min(a.m,-3)-0.5,hi=Math.max(a.p,7)+0.5,pc=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+  const list=FIG.filter(f=>(filt==='Toate'||f.c===filt)&&(!q||(f.n+' '+f.en).toLowerCase().includes(q)));
+  $('grid').innerHTML=list.map(f=>{const bad=f.gx>a.p||f.gn<a.m||(st.prof.ac==='U'&&f.q==='A');const over=f.gx>M.today.p||f.gn<M.today.m;
+    return`<article class="fc">${svg(f,f.tu?1:1)}<h3>${f.n}</h3><div class="en">${f.en} · ${f.q==='U'?'categoria U sau A':'doar categoria A'}</div>
+    <div class="gg"><span class="gp num">G+ ${fmt(f.gx)}</span><span class="gn num">G− ${fmt(f.gn)}</span><span class="gx num">${f.tu?'~'+f.al+' m + '+f.at+' m/tură':'~'+f.al+' m'}</span></div>
+    <div class="mini" title="Interval G față de limite"><em style="left:${pc(0)}%"></em><i style="left:${pc(Math.min(f.gn,f.gx-0.1))}%;width:${(pc(f.gx)-pc(Math.min(f.gn,f.gx-0.1))).toFixed(1)}%;background:${bad?'var(--red)':over?'var(--amb)':'var(--sky)'}"></i><u style="left:${pc(a.p)}%"></u><u style="left:${pc(a.m)}%"></u><s style="left:${pc(M.today.p)}%"></s><s style="left:${pc(M.today.m)}%"></s></div>
+    <div class="scale num"><span>planor ${fmt(a.m)}</span><span>tu azi ${fmt(M.today.m)} / ${fmt(M.today.p)}</span><span>${fmt(a.p)}</span></div>
+    ${f.nt?`<div class="note${f.dg?' dg':''}">${f.nt}</div>`:''}${bad?'<div class="note dg">Nu e permisă cu limitele planorului ales.</div>':''}
+    <button class="add pri" type="button" data-add="${f.id}">Adaugă în program</button></article>`;}).join('')||'<p class="hint">Nicio figură găsită.</p>';
+}
+function renderSaved(){
+  $('savehint').textContent=mem?'Se salvează în acest browser, pe acest dispozitiv.':'Browserul nu permite salvarea aici; programele rămân doar cât e pagina deschisă.';
+  $('saved').innerHTML=st.saved.length?st.saved.map((s,i)=>`<li><span><i class="dot" style="background:${col(s.H)}"></i><b>${esc(s.name)}</b> <span class="hint">· ${s.prog.length} figuri${s.rp>1?' × '+s.rp+' zboruri':''} · ${esc(s.date)}</span></span><span class="ctl"><button type="button" data-load="${i}">Deschide</button><button type="button" data-del="${i}" aria-label="Șterge programul">✕</button></span></li>`).join(''):'<li class="hint">Niciun program salvat încă.</li>';
+}
+$('filt').innerHTML=CATS.map(c=>`<button type="button" data-f="${c}" aria-pressed="${c===filt}">${c}</button>`).join('')+'<input id="q" type="search" placeholder="Caută figura (ex. vrie, loop)" aria-label="Caută figura">';
+$('ac').innerHTML=Object.entries(AC).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+const num=(id,k)=>$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){st.prof[k]=v;render();}});
+num('h','h');num('ag','ag');num('pz','pz');num('rp','rp');
+const setRp=v=>{st.prof.rp=Math.max(1,Math.min(8,v));$('rp').value=st.prof.rp;render();};$('rpm').addEventListener('click',()=>setRp(st.prof.rp-1));$('rpp').addEventListener('click',()=>setRp(st.prof.rp+1));
+$('calc').addEventListener('click',()=>{render();const r=document.querySelector('.res');r.classList.remove('pulse');void r.offsetWidth;r.classList.add('pulse');const d=new Date();$('calct').textContent=`Calculat la ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}. Rezultatul se actualizează și singur când schimbi ceva.`;if(window.innerWidth<900)r.scrollIntoView({behavior:'smooth',block:'start'});});num('w','w');num('a0','a0');num('fl','fl');num('ap','ap');num('am','am');
+$('sl').addEventListener('input',e=>{st.prof.sl=+e.target.value;render();});
+$('tr').addEventListener('change',e=>{st.prof.tr=+e.target.value;render();});
+$('ac').addEventListener('change',e=>{const k=e.target.value;st.prof.ac=k;if(k!=='C'){st.prof.ap=AC[k].p;st.prof.am=AC[k].m;}renderInputs();render();});
+['lp','lm'].forEach(id=>$(id).addEventListener('input',()=>{const a=parseFloat($('lp').value),b=parseFloat($('lm').value);if(!isNaN(a)&&!isNaN(b)){st.prof.man=true;st.prof.lp=a;st.prof.lm=-Math.abs(b);render();}}));
+$('auto').addEventListener('click',()=>{st.prof.man=false;render();});
+$('pn').addEventListener('input',e=>{st.name=e.target.value;persist();});
+$('filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filt [data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filt));renderGrid(model());});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderGrid(model());});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;st.prog.push({id:b.dataset.add,t:1});render();b.textContent='Adăugată ✓';setTimeout(()=>{b.textContent='Adaugă în program';},900);});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,P2=st.prog;
+  if(a==='rm')P2.splice(i,1);if(a==='up'&&i>0)[P2[i-1],P2[i]]=[P2[i],P2[i-1]];if(a==='dn'&&i<P2.length-1)[P2[i+1],P2[i]]=[P2[i],P2[i+1]];
+  if(a==='tp')P2[i].t=Math.min(6,P2[i].t+1);if(a==='tm')P2[i].t=Math.max(1,P2[i].t-1);render();});
+let dragI=null;
+$('list').addEventListener('dragstart',e=>{const r=e.target.closest('.row');if(!r)return;dragI=+r.dataset.i;r.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragI));}catch(_){}});
+$('list').addEventListener('dragover',e=>{const r=e.target.closest('.row');if(!r)return;e.preventDefault();document.querySelectorAll('.row.over').forEach(x=>x.classList.remove('over'));r.classList.add('over');});
+$('list').addEventListener('drop',e=>{const r=e.target.closest('.row');if(!r||dragI===null)return;e.preventDefault();const to=+r.dataset.i,[m]=st.prog.splice(dragI,1);st.prog.splice(to,0,m);dragI=null;render();});
+$('list').addEventListener('dragend',()=>{dragI=null;document.querySelectorAll('.row').forEach(x=>x.classList.remove('drag','over'));});
+$('save').addEventListener('click',()=>{const name=(st.name||'').trim()||'Program '+(st.saved.length+1);const d=new Date();const date=`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+  const M=model();const ex=st.saved.findIndex(s=>s.name===name);const rec={name,prog:st.prog.map(x=>({...x})),rp:st.prof.rp,date,H:M.H};if(ex>=0)st.saved[ex]=rec;else st.saved.unshift(rec);st.name=name;$('pn').value=name;render();$('save').textContent='Salvat ✓';setTimeout(()=>{$('save').textContent='Salvează';},1200);});
+$('clr').addEventListener('click',()=>{st.prog=[];st.name='';$('pn').value='';render();});
+$('saved').addEventListener('click',e=>{const l=e.target.closest('[data-load]'),d=e.target.closest('[data-del]');
+  if(l){const s=st.saved[+l.dataset.load];st.prog=s.prog.filter(x=>byId[x.id]).map(x=>({...x}));if(s.rp){st.prof.rp=s.rp;$('rp').value=s.rp;}st.name=s.name;$('pn').value=s.name;render();document.querySelector('.prog').scrollIntoView({behavior:'smooth'});}
+  if(d){st.saved.splice(+d.dataset.del,1);render();}});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st.saved,null,1));$('copy').textContent='Copiat ✓';}catch(_){$('copy').textContent='Copierea nu e permisă aici';}setTimeout(()=>{$('copy').textContent='Copiază programele (JSON)';},1500);});
+renderInputs();render();
+}
+</script>
+</body>
+</html>
